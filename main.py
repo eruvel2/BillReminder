@@ -6,7 +6,15 @@ from datetime import datetime
 from config import config
 from database import init_database, get_db_session
 from models import Bill, BillStatus
-from agents.orchestrator import BillReminderOrchestrator
+
+# Make orchestrator import optional (requires autogen which may not be installed)
+try:
+    from agents.orchestrator import BillReminderOrchestrator
+    ORCHESTRATOR_AVAILABLE = True
+except ImportError as e:
+    ORCHESTRATOR_AVAILABLE = False
+    print(f"Warning: Orchestrator not available ({e}). Some features will be limited.")
+
 from state import state_manager
 
 # Configure logging
@@ -51,19 +59,28 @@ def init_app():
 
 def run_email_scan():
     """Run email scan for new bills."""
-    logger.info("Running email scan...")
+    if not ORCHESTRATOR_AVAILABLE:
+        print("Error: Orchestrator not available. Please install autogen: pip install pyautogen")
+        return
+    
     orchestrator = BillReminderOrchestrator()
     orchestrator.process_new_bills()
 
 def run_payment_check():
-    """Check QuickBooks for bill payments."""
-    logger.info("Checking for payments...")
+    """Check for payments in QuickBooks."""
+    if not ORCHESTRATOR_AVAILABLE:
+        print("Error: Orchestrator not available. Please install autogen: pip install pyautogen")
+        return
+    
     orchestrator = BillReminderOrchestrator()
     orchestrator.check_for_payments()
 
 def run_full_workflow():
-    """Run complete workflow."""
-    logger.info("Running full workflow...")
+    """Run the complete workflow."""
+    if not ORCHESTRATOR_AVAILABLE:
+        print("Error: Orchestrator not available. Please install autogen: pip install pyautogen")
+        return
+    
     orchestrator = BillReminderOrchestrator()
     orchestrator.run_full_workflow()
 

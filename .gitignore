@@ -31,3 +31,5 @@ credentials.json
 # Logs
 *.log
 logs/
+
+credentials.json

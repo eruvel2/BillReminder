@@ -2,14 +2,15 @@
 import re
 from datetime import datetime
 from typing import Optional, Dict, Any
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from config import config
 import logging
 
 logger = logging.getLogger(__name__)
 
-# Configure Gemini
-genai.configure(api_key=config.google.ai_api_key)
+# Configure Gemini client
+client = genai.Client(api_key=config.google.ai_api_key)
 
 def is_bill_email(email_subject: str, email_body: str) -> bool:
     """
@@ -23,8 +24,6 @@ def is_bill_email(email_subject: str, email_body: str) -> bool:
         True if the email appears to be a bill, False otherwise
     """
     try:
-        model = genai.GenerativeModel('gemini-1.5-flash')
-        
         prompt = f"""Analyze this email and determine if it is a bill or invoice that requires payment.
 
 Subject: {email_subject}
@@ -35,7 +34,10 @@ Body:
 Respond with ONLY "YES" if this is a bill/invoice that requires payment, or "NO" if it is not.
 Do not include any explanation, just YES or NO."""
 
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model='models/gemini-2.5-flash',
+            contents=prompt
+        )
         result = response.text.strip().upper()
         
         return result == "YES"
@@ -56,8 +58,6 @@ def extract_bill_details(email_subject: str, email_body: str, email_date: dateti
         Dictionary with bill details or None if extraction fails
     """
     try:
-        model = genai.GenerativeModel('gemini-1.5-pro')
-        
         prompt = f"""Extract bill/invoice details from this email. Return the information in this exact format:
 
 VENDOR: [company/vendor name]
@@ -77,7 +77,10 @@ If you cannot find a specific field, use "UNKNOWN" for text fields or estimate b
 For DUE_DATE, if not explicitly stated, estimate based on typical billing cycles (usually 15-30 days from email date).
 """
 
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model='models/gemini-2.5-flash',
+            contents=prompt
+        )
         result_text = response.text.strip()
         
         # Parse the response
@@ -155,8 +158,6 @@ def is_payment_confirmation_email(email_subject: str, email_body: str) -> bool:
         True if the email is a payment confirmation, False otherwise
     """
     try:
-        model = genai.GenerativeModel('gemini-1.5-flash')
-        
         prompt = f"""Analyze this email and determine if it is a payment confirmation or scheduled payment notification for a bill.
 
 This includes:
@@ -175,7 +176,10 @@ Body:
 Respond with ONLY "YES" if this is a payment confirmation or scheduled payment, or "NO" if it is not.
 Do not include any explanation, just YES or NO."""
 
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model='models/gemini-2.5-flash',
+            contents=prompt
+        )
         result = response.text.strip().upper()
         
         return result == "YES"
@@ -196,8 +200,6 @@ def extract_payment_confirmation_details(email_subject: str, email_body: str, em
         Dictionary with payment details or None if extraction fails
     """
     try:
-        model = genai.GenerativeModel('gemini-1.5-pro')
-        
         prompt = f"""Extract payment confirmation details from this email. Return the information in this exact format:
 
 PAYEE: [company/vendor name that was paid]
@@ -217,7 +219,10 @@ If you cannot find a specific field, use "UNKNOWN" for text fields.
 For PAYMENT_DATE, if not explicitly stated, use the email date.
 """
 
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model='models/gemini-2.5-flash',
+            contents=prompt
+        )
         result_text = response.text.strip()
         
         # Parse the response

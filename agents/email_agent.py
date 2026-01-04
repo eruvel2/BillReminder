@@ -154,31 +154,43 @@ class EmailAgent:
         Returns:
             List of bill dictionaries
         """
+        import time
         bills = []
+        api_call_count = 0  # Track API calls for rate limiting
         
         messages = self.get_emails_since(since_date)
         logger.info(f"Scanning {len(messages)} emails for bills...")
         
-        for msg in messages:
+        for i, msg in enumerate(messages):
             email_details = self.get_email_details(msg['id'])
             if not email_details:
                 continue
             
-            # Check if it's a bill
+            # Check if it's a bill (API call #1)
             if is_bill_email(email_details['subject'], email_details['body']):
+                api_call_count += 1
                 logger.info(f"Found bill email: {email_details['subject']}")
                 
-                # Extract bill details
+                # Extract bill details (API call #2)
                 bill_details = extract_bill_details(
                     email_details['subject'],
                     email_details['body'],
                     email_details['date']
                 )
+                api_call_count += 1
                 
                 if bill_details:
                     bill_details['email_id'] = email_details['id']
                     bills.append(bill_details)
                     logger.info(f"Extracted bill: {bill_details['vendor_name']} - ${bill_details['amount']}")
+            else:
+                api_call_count += 1  # is_bill_email call
+            
+            # Rate limiting: Sleep after every 14 API calls to stay under 15/min limit
+            if api_call_count >= 14:
+                logger.info(f"Rate limit: Processed {i+1}/{len(messages)} emails. Sleeping 60s to respect API limits...")
+                time.sleep(60)
+                api_call_count = 0
         
         logger.info(f"Found {len(bills)} bills total")
         return bills
@@ -194,32 +206,44 @@ class EmailAgent:
             List of payment confirmation dictionaries
         """
         from utils.email_parser import is_payment_confirmation_email, extract_payment_confirmation_details
+        import time
         
         payments = []
+        api_call_count = 0  # Track API calls for rate limiting
         
         messages = self.get_emails_since(since_date)
         logger.info(f"Scanning {len(messages)} emails for payment confirmations...")
         
-        for msg in messages:
+        for i, msg in enumerate(messages):
             email_details = self.get_email_details(msg['id'])
             if not email_details:
                 continue
             
-            # Check if it's a payment confirmation
+            # Check if it's a payment confirmation (API call #1)
             if is_payment_confirmation_email(email_details['subject'], email_details['body']):
+                api_call_count += 1
                 logger.info(f"Found payment confirmation email: {email_details['subject']}")
                 
-                # Extract payment details
+                # Extract payment details (API call #2)
                 payment_details = extract_payment_confirmation_details(
                     email_details['subject'],
                     email_details['body'],
                     email_details['date']
                 )
+                api_call_count += 1
                 
                 if payment_details:
                     payment_details['email_id'] = email_details['id']
                     payments.append(payment_details)
                     logger.info(f"Extracted payment: {payment_details['payee_name']} - ${payment_details['amount']}")
+            else:
+                api_call_count += 1  # is_payment_confirmation_email call
+            
+            # Rate limiting: Sleep after every 14 API calls to stay under 15/min limit
+            if api_call_count >= 14:
+                logger.info(f"Rate limit: Processed {i+1}/{len(messages)} emails. Sleeping 60s to respect API limits...")
+                time.sleep(60)
+                api_call_count = 0
         
         logger.info(f"Found {len(payments)} payment confirmations total")
         return payments

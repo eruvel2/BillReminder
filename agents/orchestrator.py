@@ -1,5 +1,4 @@
-"""Orchestrator Agent - Coordinates multi-agent workflow using AutoGen."""
-import autogen
+"""Orchestrator Agent - Coordinates multi-agent workflow."""
 from datetime import datetime
 from typing import List, Dict, Any
 import logging
@@ -15,7 +14,7 @@ from state import state_manager
 logger = logging.getLogger(__name__)
 
 class BillReminderOrchestrator:
-    """Orchestrates the bill reminder workflow using AutoGen agents."""
+    """Orchestrates the bill reminder workflow."""
     
     def __init__(self):
         """Initialize the orchestrator."""
@@ -23,13 +22,6 @@ class BillReminderOrchestrator:
         self.calendar_agent = CalendarAgent()
         self.qb_agent = QuickBooksAgent()
         self.email_notifier = EmailNotifier()
-        
-        # Configure Gemini for AutoGen
-        self.llm_config = {
-            "model": "gemini-1.5-pro",
-            "api_key": config.google.ai_api_key,
-            "api_type": "google",
-        }
     
     def process_new_bills(self):
         """Scan for new bills and create calendar reminders."""
