@@ -63,6 +63,29 @@ python tests/run_tests.py
 python -m unittest tests.test_state
 ```
 
+### Using IDE (Antigravity/VS Code/PyCharm)
+
+**Important**: Don't run `run_tests.py` directly in the IDE - it's a test runner script, not a test file.
+
+**To run tests in the IDE:**
+
+1. **Right-click on the `tests` folder** (not `run_tests.py`)
+2. Select "Run Tests" or "Debug Tests"
+3. The IDE will discover all test files matching `test_*.py`
+
+**Or run individual test files:**
+
+1. Open a test file (e.g., `test_state.py`)
+2. Right-click in the editor
+3. Select "Run Tests in File" or "Debug Tests in File"
+
+**Configuration:**
+- The `pytest.ini` file configures test discovery
+- Tests are automatically discovered in the `tests/` directory
+- Test files must start with `test_`
+- Test classes must start with `Test`
+- Test functions must start with `test_`
+
 ## Mocking Strategy
 
 All external dependencies are mocked to ensure tests run independently:
