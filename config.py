@@ -49,9 +49,9 @@ class AppConfig(BaseModel):
     """Application configuration."""
     email_check_from_date: datetime = Field(
         default_factory=lambda: datetime.fromisoformat(
-            os.getenv("EMAIL_CHECK_FROM_DATE", "2026-01-01")
+            os.getenv("EMAIL_CHECK_FROM_DATE", "2026-01-01T00:00:00")
         )
-    )
+    )  # Supports ISO format with time: YYYY-MM-DDTHH:MM:SS
     scheduler_email_check_hours: int = Field(
         default_factory=lambda: int(os.getenv("SCHEDULER_EMAIL_CHECK_HOURS", "24"))
     )

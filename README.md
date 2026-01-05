@@ -147,7 +147,7 @@ Edit `.env` to customize:
 
 ```bash
 # Email scanning start date
-EMAIL_CHECK_FROM_DATE=2026-01-01
+EMAIL_CHECK_FROM_DATE=2026-01-01T00:00:00  # ISO format with time: YYYY-MM-DDTHH:MM:SS
 
 # Scheduler intervals (in hours)
 SCHEDULER_EMAIL_CHECK_HOURS=24
