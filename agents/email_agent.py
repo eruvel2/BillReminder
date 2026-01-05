@@ -50,19 +50,20 @@ class EmailAgent:
     
     def get_emails_since(self, since_date: datetime) -> List[Dict[str, Any]]:
         """
-        Retrieve emails received since a specific date.
+        Retrieve emails received since a specific date and time.
         
         Args:
-            since_date: Date to start searching from
+            since_date: Datetime to start searching from
             
         Returns:
-            List of email dictionaries
+            List of email dictionaries filtered by datetime
         """
         if not self.service:
             self.authenticate()
         
         try:
-            # Format date for Gmail query
+            # Format date for Gmail query (Gmail API only supports date-level filtering)
+            # We'll filter by time after retrieving the emails
             date_str = since_date.strftime('%Y/%m/%d')
             query = f'after:{date_str}'
             
@@ -73,9 +74,24 @@ class EmailAgent:
             ).execute()
             
             messages = results.get('messages', [])
-            logger.info(f"Found {len(messages)} emails since {date_str}")
+            logger.info(f"Found {len(messages)} emails since {date_str} (before time filtering)")
             
-            return messages
+            # Filter by time since Gmail API only supports date filtering
+            filtered_messages = []
+            for msg in messages:
+                # Get email details to check the date
+                email_details = self.get_email_details(msg['id'])
+                if email_details:
+                    # Convert timezone-aware datetime to naive for comparison
+                    email_date = email_details['date']
+                    if email_date.tzinfo is not None:
+                        email_date = email_date.replace(tzinfo=None)
+                    
+                    if email_date >= since_date:
+                        filtered_messages.append(msg)
+            
+            logger.info(f"Found {len(filtered_messages)} emails since {since_date} (after time filtering)")
+            return filtered_messages
         
         except HttpError as error:
             logger.error(f"Error retrieving emails: {error}")
